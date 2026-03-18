@@ -1,0 +1,301 @@
+Del 1 – Bygning
+Lamp.java
+public class Lamp {
+    private int watt;
+    private boolean isOn;
+
+    public Lamp(int watt) {
+        this.watt = watt;
+        this.isOn = false;
+    }
+
+    public void turnOn() {
+        isOn = true;
+    }
+
+    public void turnOff() {
+        isOn = false;
+    }
+
+    public int getWatt() {
+        return watt;
+    }
+
+    @Override
+    public String toString() {
+        return watt + "W";
+    }
+}
+Window.java
+public class Window {
+    private int widthCm;
+    private int heightCm;
+
+    public Window(int widthCm, int heightCm) {
+        this.widthCm = widthCm;
+        this.heightCm = heightCm;
+    }
+
+    public int getAreaCm2() {
+        return widthCm * heightCm;
+    }
+
+    @Override
+    public String toString() {
+        return widthCm + "x" + heightCm + "cm";
+    }
+}
+Room.java
+import java.util.ArrayList;
+
+public class Room {
+    private String name;
+    private ArrayList<Lamp> lamps = new ArrayList<>();
+    private ArrayList<Window> windows = new ArrayList<>();
+
+    public Room(String name) {
+        this.name = name;
+    }
+
+    public void addLamp(Lamp lamp) {
+        lamps.add(lamp);
+    }
+
+    public void addWindow(Window window) {
+        windows.add(window);
+    }
+
+    public int getLampCount() {
+        return lamps.size();
+    }
+
+    public int getTotalWatt() {
+        int sum = 0;
+        for (Lamp l : lamps) {
+            sum += l.getWatt();
+        }
+        return sum;
+    }
+
+    public int getTotalWindowArea() {
+        int sum = 0;
+        for (Window w : windows) {
+            sum += w.getAreaCm2();
+        }
+        return sum;
+    }
+
+    public void printRoom() {
+        System.out.println(name + " (" + getLampCount() + " lamper, " + windows.size() + " vinduer)");
+
+        System.out.print("  Lamper: ");
+        for (int i = 0; i < lamps.size(); i++) {
+            System.out.print(lamps.get(i));
+            if (i < lamps.size() - 1) System.out.print(", ");
+        }
+        System.out.println(" (total: " + getTotalWatt() + "W)");
+
+        System.out.print("  Vinduer: ");
+        for (int i = 0; i < windows.size(); i++) {
+            System.out.print(windows.get(i));
+            if (i < windows.size() - 1) System.out.print(", ");
+        }
+        System.out.println();
+        System.out.println();
+    }
+}
+Building.java
+import java.util.ArrayList;
+
+public class Building {
+    private String name;
+    private ArrayList<Room> rooms = new ArrayList<>();
+
+    public Building(String name) {
+        this.name = name;
+    }
+
+    public void addRoom(Room room) {
+        rooms.add(room);
+    }
+
+    public int getTotalLampCount() {
+        int sum = 0;
+        for (Room r : rooms) {
+            sum += r.getLampCount();
+        }
+        return sum;
+    }
+
+    public int getTotalWatt() {
+        int sum = 0;
+        for (Room r : rooms) {
+            sum += r.getTotalWatt();
+        }
+        return sum;
+    }
+
+    public void printBuilding() {
+        System.out.println("=== " + name + " ===\n");
+        for (Room r : rooms) {
+            r.printRoom();
+        }
+        System.out.println("Total: " + getTotalLampCount() + " lamper, " + getTotalWatt() + "W");
+    }
+}
+Main (Del 1)
+public class Main {
+    public static void main(String[] args) {
+
+        Building b = new Building("Kontorbygningen");
+
+        Room r1 = new Room("Mødelokale");
+        r1.addLamp(new Lamp(60));
+        r1.addLamp(new Lamp(60));
+        r1.addLamp(new Lamp(100));
+        r1.addWindow(new Window(120, 90));
+        r1.addWindow(new Window(120, 90));
+
+        Room r2 = new Room("Køkken");
+        r2.addLamp(new Lamp(40));
+        r2.addLamp(new Lamp(40));
+        r2.addWindow(new Window(60, 60));
+
+        Room r3 = new Room("Kontor");
+        r3.addLamp(new Lamp(75));
+        r3.addLamp(new Lamp(75));
+        r3.addWindow(new Window(100, 100));
+
+        b.addRoom(r1);
+        b.addRoom(r2);
+        b.addRoom(r3);
+
+        b.printBuilding();
+    }
+}
+Del 2 – Dyr
+Animal.java
+public abstract class Animal {
+    protected String name;
+    protected int energy;
+
+    public Animal(String name, int energy) {
+        this.name = name;
+        this.energy = energy;
+    }
+
+    public boolean isActive() {
+        return energy > 0;
+    }
+
+    public void takeDamage(int dmg) {
+        energy -= dmg;
+        if (energy < 0) energy = 0;
+    }
+
+    public abstract int attack();
+
+    @Override
+    public String toString() {
+        return name + " (energi: " + energy + ")";
+    }
+}
+Lion.java
+public class Lion extends Animal {
+    public Lion(String name, int energy) {
+        super(name, energy);
+    }
+
+    public int attack() {
+        return 15;
+    }
+}
+Wolf.java
+import java.util.Random;
+
+public class Wolf extends Animal {
+    private Random rand = new Random();
+
+    public Wolf(String name, int energy) {
+        super(name, energy);
+    }
+
+    public int attack() {
+        return rand.nextInt(10) + 5; // 5-14
+    }
+}
+Rabbit.java
+public class Rabbit extends Animal {
+    public Rabbit(String name) {
+        super(name, 60);
+    }
+
+    public int attack() {
+        return 4;
+    }
+}
+Contest.java
+public class Contest {
+    private Animal a1;
+    private Animal a2;
+    private int round = 1;
+
+    public Contest(Animal a1, Animal a2) {
+        this.a1 = a1;
+        this.a2 = a2;
+    }
+
+    public void playRound() {
+        System.out.println("--- Runde " + round++ + " ---");
+
+        int dmg1 = a1.attack();
+        a2.takeDamage(dmg1);
+        System.out.println(a1.name + " angriber " + a2.name + " for " + dmg1 +
+                "! (" + a2.name + " har " + a2.energy + " energi tilbage)");
+
+        if (a2.isActive()) {
+            int dmg2 = a2.attack();
+            a1.takeDamage(dmg2);
+            System.out.println(a2.name + " angriber " + a1.name + " for " + dmg2 +
+                    "! (" + a1.name + " har " + a1.energy + " energi tilbage)");
+        }
+
+        System.out.println();
+    }
+
+    public Animal getWinner() {
+        if (!a1.isActive()) return a2;
+        if (!a2.isActive()) return a1;
+        return null;
+    }
+}
+Main (Del 2 fortsat)
+import java.util.ArrayList;
+
+        ArrayList<Animal> animals = new ArrayList<>();
+        animals.add(new Lion("Simba", 80));
+        animals.add(new Wolf("Alpha", 70));
+        animals.add(new Rabbit("Bunny"));
+        animals.add(new Lion("Mufasa", 90));
+
+        for (int i = 0; i < animals.size(); i += 2) {
+            Animal a = animals.get(i);
+            Animal b2 = animals.get(i + 1);
+
+            Contest c = new Contest(a, b2);
+
+            while (c.getWinner() == null) {
+                c.playRound();
+            }
+
+            System.out.println("Vinder: " + c.getWinner());
+            System.out.println();
+        }
+Del 3
+// Komposition:
+// Building har Rooms (has-a)
+// Room har Lamps og Windows (has-a)
+
+// Nedarving:
+// Animal er superklasse for Lion, Wolf, Rabbit (is-a)
+// De deler name, energy og metoder → giver mening med nedarving
